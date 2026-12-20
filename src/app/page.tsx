@@ -48,7 +48,7 @@ export default async function Page() {
             <BlurFade delay={BLUR_FADE_DELAY} className="order-1 md:order-2">
               <div className="relative w-fit">
               <Avatar className="size-24 md:size-32 border rounded-full shadow-lg ring-4 ring-muted">
-                <AvatarImage alt={DATA.name} src={DATA.avatarUrl} />
+                <AvatarImage alt={DATA.name} src="/images/blog/marcel-being-single-by-choice.png" className="object-cover object-top" />
                 <AvatarFallback>{DATA.initials}</AvatarFallback>
               </Avatar>
               {SHOW_CHRISTMAS_THEME && <ChristmasHat />}
