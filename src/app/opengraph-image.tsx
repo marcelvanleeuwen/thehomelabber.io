@@ -107,7 +107,7 @@ export default async function Image() {
     try {
         const fontData = await getFontData();
         const avatar = await readFile(
-            join(process.cwd(), "public", "images", "about", "me.jpeg")
+            join(process.cwd(), "public", "images", "about", "me.jpg")
         );
         const imageUrl = `data:image/jpeg;base64,${avatar.toString("base64")}`;
 

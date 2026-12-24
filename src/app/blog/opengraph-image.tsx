@@ -108,7 +108,7 @@ export default async function Image() {
         const title = "Blog";
         const description = "Thoughts on software development, life, and more.";
         const avatar = await readFile(
-            join(process.cwd(), "public", "images", "about", "me.jpeg")
+            join(process.cwd(), "public", "images", "about", "me.jpg")
         );
         const imageUrl = `data:image/jpeg;base64,${avatar.toString("base64")}`;
 

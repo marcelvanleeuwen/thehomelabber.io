@@ -60,7 +60,7 @@ export const DATA = {
   locationLink: "https://www.google.com/maps/place/Ede",
   description: "I run a homelab and enjoy working with Linux, networks, and servers. Here I write about what I build, use, and learn.",
   
-  avatarUrl: "/images/about/me.jpeg",
+  avatarUrl: "/images/about/me.jpg",
   skills: [
     { name: "React", icon: ReactLight },
     { name: "Next.js", icon: NextjsIconDark },
