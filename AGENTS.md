@@ -32,7 +32,7 @@ Personal website of Marcel van Leeuwen, https://thehomelabber.io: homelab, blog,
 
 ### Code
 
-- `src/data/resume.tsx` holds site details, navigation, and social links. Its `work`, `education`, `projects`, and `hackathons` entries are leftovers from the template author, not Marcel's background. Their homepage sections are commented out; do not enable them or use them as facts.
+- `src/data/resume.tsx` holds site details, navigation, and social links. Its `work`, `education`, `projects`, and `hackathons` lists are intentionally empty, ready for Marcel's own details. Their homepage sections are commented out in `src/app/page.tsx`; keep the components, and do not fill the lists or enable the sections without asking.
 - Christmas and New Year decorations are switched in `src/config/seasonal.ts`. New Year wins if both are on.
 - Dark mode is the default. Check visual changes in both themes and at phone width.
 - The Content-Security-Policy in `next.config.mjs` allows only same-origin resources (currently report-only). Host images and fonts locally.
