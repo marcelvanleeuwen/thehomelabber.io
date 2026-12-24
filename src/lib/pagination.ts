@@ -83,3 +83,9 @@ export function normalizePage(page: number | string | undefined, maxPage: number
   return 1;
 }
 
+/**
+ * Repeated query parameters (?q=a&q=b) arrive as an array. Use the first value.
+ */
+export function firstParam(value: string | string[] | undefined): string {
+  return (Array.isArray(value) ? value[0] : value) ?? "";
+}

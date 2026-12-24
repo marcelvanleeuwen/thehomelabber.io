@@ -3,7 +3,7 @@ import { NotebookIcon } from "lucide-react";
 import { allPosts } from "content-collections";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { paginate, normalizePage } from "@/lib/pagination";
+import { firstParam, paginate, normalizePage } from "@/lib/pagination";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -25,18 +25,15 @@ export default async function BlogPage({
   searchParams,
 }: {
   searchParams: Promise<{
-    page?: string;
-    q?: string;
-    category?: string;
+    page?: string | string[];
+    q?: string | string[];
+    category?: string | string[];
   }>;
 }) {
-  const {
-    page: pageParam,
-    q = "",
-    category = "",
-  } = await searchParams;
-
-  const query = q.trim();
+  const params = await searchParams;
+  const pageParam = firstParam(params.page);
+  const category = firstParam(params.category);
+  const query = firstParam(params.q).trim();
 
   const categories = [
     ...new Set(

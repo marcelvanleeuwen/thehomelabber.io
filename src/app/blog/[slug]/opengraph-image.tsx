@@ -118,47 +118,18 @@ export default async function Image({
     params: Promise<{ slug: string }>;
 }) {
     try {
-        const fontData = await getFontData();
         const { slug } = await params;
         const post = allPosts.find((p) => p._meta.path.replace(/\.mdx$/, "") === slug);
+
+        if (!post) {
+            return new Response("Not found", { status: 404 });
+        }
+
+        const fontData = await getFontData();
         const avatar = await readFile(
             join(process.cwd(), "public", "images", "about", "me.jpeg")
         );
         const imageUrl = `data:image/jpeg;base64,${avatar.toString("base64")}`;
-
-        if (!post) {
-            return new ImageResponse(
-                (
-                    <div style={styles.outerWrapper}>
-                        <div style={styles.middleWrapper}>
-                            <div style={styles.wrapper}>
-                                {imageUrl && (
-                                    <div style={styles.imageSection}>
-                                        <img src={imageUrl} alt="Blog Post" width={140} height={140} style={styles.image} />
-                                    </div>
-                                )}
-                                <div style={styles.mainContainer}>
-                                    <div style={styles.title}>Post Not Found</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                ),
-                {
-                    ...size,
-                    fonts: fontData
-                        ? [
-                            {
-                                name: "Clash Display",
-                                data: fontData.clashDisplay,
-                                weight: 600,
-                                style: "normal",
-                            },
-                        ]
-                        : undefined,
-                }
-            );
-        }
 
         const title = post.title;
         const description = post.summary || "";

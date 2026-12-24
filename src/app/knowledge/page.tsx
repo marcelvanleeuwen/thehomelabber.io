@@ -3,6 +3,7 @@ import { BookOpenIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { allKnowledges } from "content-collections";
 import { KnowledgeIndex } from "@/components/knowledge-index";
+import { firstParam } from "@/lib/pagination";
 
 export const metadata: Metadata = {
   title: "Knowledge",
@@ -12,9 +13,16 @@ export const metadata: Metadata = {
 export default async function KnowledgePage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; q?: string; category?: string }>;
+  searchParams: Promise<{
+    page?: string | string[];
+    q?: string | string[];
+    category?: string | string[];
+  }>;
 }) {
-  const { page, q = "", category = "" } = await searchParams;
+  const params = await searchParams;
+  const page = firstParam(params.page);
+  const query = firstParam(params.q).trim();
+  const category = firstParam(params.category);
   const articles = [...allKnowledges]
     .sort((a, b) =>
       b.updatedAt.localeCompare(a.updatedAt) || a.title.localeCompare(b.title)
@@ -44,7 +52,7 @@ export default async function KnowledgePage({
         Practical notes and guides from my homelab. Most recently updated first.
       </p>
 
-      <KnowledgeIndex articles={articles} page={page} query={q.trim()} category={category} />
+      <KnowledgeIndex articles={articles} page={page} query={query} category={category} />
     </section>
   );
 }

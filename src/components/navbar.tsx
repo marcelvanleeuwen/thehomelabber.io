@@ -87,7 +87,7 @@ export default function Navbar() {
         />
         <Tooltip>
           <TooltipTrigger asChild>
-            <span tabIndex={0} aria-label="Switch theme" title="Switch theme">
+            <span title="Switch theme">
               <DockIcon className="rounded-3xl cursor-pointer size-full bg-background p-0 text-muted-foreground hover:text-foreground hover:bg-muted backdrop-blur-3xl border border-border transition-colors">
                 <ModeToggle className="size-full cursor-pointer" />
               </DockIcon>

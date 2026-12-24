@@ -3,11 +3,47 @@ import { MDXContent } from "@content-collections/mdx/react";
 import { mdxComponents } from "@/mdx-components";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import type { Metadata } from "next";
+import { DATA } from "@/data/resume";
 
 export function generateStaticParams() {
   return allKnowledges.map((article) => ({
     slug: article._meta.path,
   }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const article = allKnowledges.find((article) => article._meta.path === slug);
+
+  if (!article) {
+    return {};
+  }
+
+  const { title, summary: description, updatedAt: modifiedTime } = article;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "article",
+      modifiedTime,
+      url: `${DATA.url}/knowledge/${slug}`,
+      images: ["/opengraph-image"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/opengraph-image"],
+    },
+  };
 }
 
 export default async function KnowledgeArticle({
