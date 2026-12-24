@@ -1,7 +1,7 @@
 import { withContentCollections } from "@content-collections/next";
 
-// Start in Report-Only mode. Review production browser console violations
-// before switching this header to Content-Security-Policy.
+// Enforced: the browser blocks resources that are not listed here.
+// Add the origin below before using a new external service.
 const isDevelopment = process.env.NODE_ENV === "development";
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -29,7 +29,7 @@ const nextConfig = {
         source: "/:path*",
         headers: [
           {
-            key: "Content-Security-Policy-Report-Only",
+            key: "Content-Security-Policy",
             value: contentSecurityPolicy,
           },
           {
