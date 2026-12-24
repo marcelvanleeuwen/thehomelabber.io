@@ -11,16 +11,21 @@ I used the original idea and code from [Dillion Verma’s portfolio](https://git
 - Information about me and my interests
 - An overview of my homelab
 - Blog posts about IT and everyday life
-- HomeLab 
+- The hardware I use
+- Why I run FluxNodes
 - A knowledge base with notes and guides
-- Socials
+- Links to my social media
 - Light and dark themes
 
 ## Built with
 
 Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, Magic UI, and Motion. Blog posts and knowledge articles use MDX.
 
+The website runs on [FluxCloud](https://cloud.runonflux.com/). It checks this repository every six hours and deploys new commits.
+
 ## Run locally
+
+You need Node.js 20.19 or newer and [pnpm](https://pnpm.io/installation).
 
 1. Clone the repository:
 
@@ -54,6 +59,14 @@ Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, Magic UI, and Motion. Blog 
 - Edit the RunOnFlux page in `content/pages/flux.md`.
 - Keep Markdown content for standalone pages in `content/pages/`.
 - Store images and other public files in `public/`.
+- Turn the Christmas and New Year decorations on or off in `src/config/seasonal.ts`.
+
+Check your changes before you commit them:
+
+```bash
+pnpm lint
+pnpm build
+```
 
 ## License
 
@@ -61,4 +74,4 @@ The website source code uses the [MIT License](./LICENSE). The original copyrigh
 
 Original articles, guides, and personal photos are © 2026 Marcel van Leeuwen. They are not covered by the MIT license. All rights reserved, subject to applicable legal exceptions. Please contact me if you would like permission to reuse them.
 
-Product photos and trademarks belong to their respective owners, including Ubiquiti and Minisforum. The Flux logo belongs to its owner; its source is recorded in [public/images/flux/sources.json](./public/images/flux/sources.json). They are not covered by the website's MIT license or my copyright notice. Image sources are listed in [public/images/hardware/sources.json](./public/images/hardware/sources.json). Source credits do not grant permission to reuse these images.
+Product photos and trademarks belong to their respective owners, including Ubiquiti and Minisforum. The Flux logo belongs to its owner; its source is recorded in [public/images/flux/sources.json](./public/images/flux/sources.json). They are not covered by the website's MIT license or my copyright notice. Image sources are listed in [public/images/hardware/sources.json](./public/images/hardware/sources.json). Blog posts name the source below the image when it is not my own. Some blog images were made with AI, and those posts say so. Source credits do not grant permission to reuse these images.
