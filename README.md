@@ -30,8 +30,8 @@ You need Node.js 20.19 or newer and [pnpm](https://pnpm.io/installation).
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/marcelvanleeuwen/portfolio.git
-   cd portfolio
+   git clone https://github.com/marcelvanleeuwen/thehomelabber.io.git
+   cd thehomelabber.io
    ```
 
 2. Install the packages:

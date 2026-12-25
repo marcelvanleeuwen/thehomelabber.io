@@ -10,4 +10,4 @@ I use AI to help me learn, write code, and work on this website. I like trying t
 
 This website is where I write down what I do and learn. My [blog](/blog) has posts about my homelab, IT, and everyday life. The [wiki](/knowledge) has instructions and notes I use when I need to look something up.
 
-This website runs on [FluxCloud](/flux) using Orbit. It checks my [GitHub repository](https://github.com/marcelvanleeuwen/portfolio) every six hours for changes. When it finds a new commit, Orbit builds the site and puts the new version online if the build succeeds.
+This website runs on [FluxCloud](/flux) using Orbit. It checks my [GitHub repository](https://github.com/marcelvanleeuwen/thehomelabber.io) every six hours for changes. When it finds a new commit, Orbit builds the site and puts the new version online if the build succeeds.
