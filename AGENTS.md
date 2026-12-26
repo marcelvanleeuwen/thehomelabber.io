@@ -27,12 +27,14 @@ Personal website of Marcel van Leeuwen, https://thehomelabber.io: homelab, blog,
 - Knowledge frontmatter: `title`, `summary`, `category`, `updatedAt` (all required, date as YYYY-MM-DD).
 - The filename is the URL slug. Do not rename published files without asking.
 - Reuse an existing category where one fits.
-- Standalone pages: `content/pages/*.md`. Blog images: `public/images/blog/`.
+- Standalone pages: `content/pages/*.md` (About, Homelab, Hardware, RunOnFlux). Blog images: `public/images/blog/`.
 - Site content is in English: first person, plain words, short sentences. Keep Marcel's own voice and opinions, and do not invent experiences or facts.
 
 ### Code
 
-- `src/data/resume.tsx` holds site details, navigation, and social links.
+- The homepage shows a short intro with the blog list below it (`src/components/blog-index.tsx`). There is no separate blog page: `/blog` redirects to `/`, and posts stay at `/blog/<slug>`.
+- `src/data/resume.tsx` holds site details, navigation, and social links. `welcome` is the homepage intro; `description` is for search engines and link previews.
+- The blog list and every standalone or overview page use `PageTitle`, with a one-line subtitle.
 - Christmas and New Year decorations are switched in `src/config/seasonal.ts`. New Year wins if both are on.
 - Dark mode is the default. Check visual changes in both themes and at phone width.
 - The Content-Security-Policy in `next.config.mjs` is enforced and allows only same-origin resources. Host images and fonts locally, and test in a browser after changing it.
