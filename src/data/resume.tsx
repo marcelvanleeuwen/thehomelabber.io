@@ -39,14 +39,14 @@ export const DATA = {
       },
       X: {
         name: "X",
-        url: "https://x.com/thehomelabberio",
+        url: "https://x.com/homelabber4ever",
         icon: Icons.x,
 
         navbar: true,
       },
       Youtube: {
         name: "Youtube",
-        url: "https://www.youtube.com/@thehomelabber_io",
+        url: "https://www.youtube.com/@thehomelabberio",
         icon: Icons.youtube,
         navbar: true,
       },
