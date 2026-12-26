@@ -25,12 +25,12 @@ export default async function FluxPage() {
         <Markdown
           components={{
             h1: ({ children }) => (
-              <>
-                <PageTitle icon={<FluxIcon />}>{children}</PageTitle>
-                <p className="text-sm text-muted-foreground">
-                  A project I take part in through my homelab
-                </p>
-              </>
+              <PageTitle
+                icon={<FluxIcon />}
+                subtitle="A project I take part in through my homelab."
+              >
+                {children}
+              </PageTitle>
             ),
           }}
         >

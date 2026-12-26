@@ -53,7 +53,7 @@ You need Node.js 20.19 or newer and [pnpm](https://pnpm.io/installation).
 - Edit `src/data/resume.tsx` to change personal information and menu items.
 - Add or edit blog posts in `content/blog/`.
 - Add or edit knowledge articles in `content/knowledge/`.
-- Edit the About text on the homepage in `content/pages/about.md`.
+- Edit the text on the About page in `content/pages/about.md`.
 - Edit the hardware page in `content/pages/hardware.md`.
 - Edit the homelab story and photo list in `content/pages/homelab.md`.
 - Edit the RunOnFlux page in `content/pages/flux.md`.

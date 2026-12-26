@@ -24,7 +24,7 @@ I run Proxmox on my Minisforum systems and use UniFi for networking and storage.
 
 My daily services and [FluxNodes](/flux) run here in production. I look after them and keep them up to date. I also use the lab to try software and work on projects.
 
-I write about changes on my [blog](/blog) and put instructions and notes in the [wiki](/knowledge).
+I write about changes on my [blog](/) and put instructions and notes in the [wiki](/knowledge).
 
 ## Rack photos
 

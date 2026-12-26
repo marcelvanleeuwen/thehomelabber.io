@@ -23,6 +23,10 @@ const contentSecurityPolicy = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // The blog overview moved to the homepage. Posts stay at /blog/<slug>.
+  async redirects() {
+    return [{ source: "/blog", destination: "/", permanent: true }];
+  },
   async headers() {
     return [
       {

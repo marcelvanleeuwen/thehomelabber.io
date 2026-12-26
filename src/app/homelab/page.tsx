@@ -27,7 +27,12 @@ export default async function HomelabPage() {
         <Markdown
           components={{
             h1: ({ children }) => (
-              <PageTitle icon={<Server />}>{children}</PageTitle>
+              <PageTitle
+                icon={<Server />}
+                subtitle="My racks and servers, from the shed to the hallway."
+              >
+                {children}
+              </PageTitle>
             ),
             ul: ({ children }) => (
               <ul className={`not-prose ${styles.collage}`}>{children}</ul>

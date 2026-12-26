@@ -38,6 +38,7 @@ export default async function KnowledgePage({
   return (
     <section>
       <PageTitle
+        subtitle="Practical notes and guides from my homelab. Most recently updated first."
         icon={<BookOpenIcon />}
         badge={
           <span className="bg-card border border-border rounded-md px-2 py-1 text-muted-foreground text-sm font-normal tracking-normal">
@@ -47,10 +48,6 @@ export default async function KnowledgePage({
       >
         Knowledge
       </PageTitle>
-
-      <p className="mb-8 text-sm text-muted-foreground">
-        Practical notes and guides from my homelab. Most recently updated first.
-      </p>
 
       <KnowledgeIndex articles={articles} page={page} query={query} category={category} />
     </section>

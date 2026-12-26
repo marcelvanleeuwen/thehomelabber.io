@@ -4,8 +4,6 @@ I am a big fan of Ubiquiti UniFi hardware and its software. UniFi Network lets m
 
 I use UniFi Drive on my UNAS Pro to manage storage, shared folders, and users. The NAS stores my files. My Proxmox nodes run the applications, containers, and virtual machines.
 
-This page lists the equipment in my homelab and what I use it for.
-
 ## Hardware overview
 
 | Photo | Hardware | Quantity | What I use it for |

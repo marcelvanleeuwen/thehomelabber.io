@@ -1,10 +1,8 @@
+import { BlogIndex, type BlogSearchParams } from "@/components/blog-index";
 import BlurFade from "@/components/magicui/blur-fade";
 import BlurFadeText from "@/components/magicui/blur-fade-text";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DATA } from "@/data/resume";
-import Markdown from "react-markdown";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 
 import { ChristmasHat, ChristmasTheme } from "@/components/christmas-theme";
 import { CHRISTMAS_THEME_ENABLED, NEW_YEAR_THEME_ENABLED } from "@/config/seasonal";
@@ -13,12 +11,11 @@ import { NewYearTheme } from "@/components/new-year-theme";
 const BLUR_FADE_DELAY = 0.04;
 const SHOW_CHRISTMAS_THEME = CHRISTMAS_THEME_ENABLED && !NEW_YEAR_THEME_ENABLED;
 
-export default async function Page() {
-  const about = await readFile(
-    path.join(process.cwd(), "content", "pages", "about.md"),
-    "utf8"
-  );
-
+export default function Page({
+  searchParams,
+}: {
+  searchParams: BlogSearchParams;
+}) {
   return (
     <main className="min-h-dvh flex flex-col gap-14 relative">
       {SHOW_CHRISTMAS_THEME && <ChristmasTheme />}
@@ -36,7 +33,7 @@ export default async function Page() {
               <BlurFadeText
                 className="text-muted-foreground max-w-[600px] md:text-lg lg:text-xl"
                 delay={BLUR_FADE_DELAY}
-                text={DATA.description}
+                text={DATA.welcome}
               />
             </div>
             <BlurFade delay={BLUR_FADE_DELAY} className="order-1 md:order-2">
@@ -51,20 +48,7 @@ export default async function Page() {
           </div>
         </div>
       </section>
-      <section id="about">
-        <div className="flex min-h-0 flex-col gap-y-4">
-          <BlurFade delay={BLUR_FADE_DELAY * 3}>
-            <h2 className="text-xl font-bold">About</h2>
-          </BlurFade>
-          <BlurFade delay={BLUR_FADE_DELAY * 4}>
-            <div className="prose max-w-full text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
-              <Markdown>
-                {about}
-              </Markdown>
-            </div>
-          </BlurFade>
-        </div>
-      </section>
+      <BlogIndex searchParams={searchParams} />
     </main>
   );
 }

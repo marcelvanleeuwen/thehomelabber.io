@@ -29,7 +29,12 @@ export default async function HardwarePage() {
           remarkPlugins={[remarkGfm]}
           components={{
             h1: ({ children }) => (
-              <PageTitle icon={<CpuIcon />}>{children}</PageTitle>
+              <PageTitle
+                icon={<CpuIcon />}
+                subtitle="The equipment in my homelab and what I use it for."
+              >
+                {children}
+              </PageTitle>
             ),
             // Each Markdown table row becomes a product card.
             table: ({ children }) => (

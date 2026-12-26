@@ -2,33 +2,20 @@ import { PageTitle } from "@/components/page-title";
 import { NotebookIcon } from "lucide-react";
 import { allPosts } from "content-collections";
 import Link from "next/link";
-import type { Metadata } from "next";
 import { firstParam, paginate, normalizePage } from "@/lib/pagination";
-
-export const metadata: Metadata = {
-  title: "Blog",
-  description: "My thoughts on technology, homelabs, life, and more.",
-  openGraph: {
-    title: "Blog",
-    description: "My thoughts on technology, homelabs, life, and more.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Blog",
-    description: "My thoughts on technology, homelabs, life, and more.",
-  },
-};
 
 const PAGE_SIZE = 10;
 
-export default async function BlogPage({
+export type BlogSearchParams = Promise<{
+  page?: string | string[];
+  q?: string | string[];
+  category?: string | string[];
+}>;
+
+export async function BlogIndex({
   searchParams,
 }: {
-  searchParams: Promise<{
-    page?: string | string[];
-    q?: string | string[];
-    category?: string | string[];
-  }>;
+  searchParams: BlogSearchParams;
 }) {
   const params = await searchParams;
   const pageParam = firstParam(params.page);
@@ -87,7 +74,7 @@ export default async function BlogPage({
 
     params.set("page", String(page));
 
-    return `/blog?${params.toString()}`;
+    return `/?${params.toString()}#blog`;
   }
 
   const paginationClass =
@@ -101,8 +88,9 @@ export default async function BlogPage({
     "focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
-    <section id="blog">
+    <section id="blog" className="scroll-mt-8">
       <PageTitle
+        subtitle="My thoughts on technology, homelabs, life, and more."
         icon={<NotebookIcon />}
         badge={
           <span className="bg-card border border-border rounded-md px-2 py-1 text-muted-foreground text-sm font-normal tracking-normal">
@@ -113,11 +101,7 @@ export default async function BlogPage({
         Blog
       </PageTitle>
 
-      <p className="mb-8 text-sm text-muted-foreground">
-        My thoughts on technology, homelabs, life, and more.
-      </p>
-
-      <form action="/blog" method="get" key={`${query}:${category}`} className="mb-8 flex flex-col gap-4">
+      <form action="/#blog" method="get" key={`${query}:${category}`} className="mb-8 flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-medium">
             Search blog
@@ -143,7 +127,7 @@ export default async function BlogPage({
           <button type="submit" className="rounded-lg border border-border px-4 py-2 text-sm transition-colors hover:bg-accent/50">
             Search
           </button>
-          <Link href="/blog" className="text-sm text-muted-foreground hover:text-foreground">
+          <Link href="/#blog" className="text-sm text-muted-foreground hover:text-foreground">
             Clear filters
           </Link>
         </div>

@@ -3,7 +3,7 @@ import { allKnowledges, allPosts } from "content-collections";
 import { DATA } from "@/data/resume";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/blog", "/knowledge", "/homelab", "/hardware", "/flux"];
+  const pages = ["", "/about", "/knowledge", "/homelab", "/hardware", "/flux"];
 
   return [
     ...pages.map((path) => ({ url: `${DATA.url}${path}` })),
