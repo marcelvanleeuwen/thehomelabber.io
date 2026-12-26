@@ -1,5 +1,4 @@
 import { PageTitle } from "@/components/page-title";
-import { DATA } from "@/data/resume";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { UserIcon } from "lucide-react";
@@ -30,13 +29,13 @@ export default async function AboutPage() {
       </PageTitle>
 
       <Image
-        src={DATA.avatarUrl}
-        alt={DATA.name}
-        width={800}
-        height={800}
-        sizes="(min-width: 640px) 256px, 192px"
+        src="/images/about/marcel-at-homelab.jpg"
+        alt="Me next to my homelab: two white racks under the stairs"
+        width={1200}
+        height={1200}
+        sizes="(min-width: 768px) 320px, (min-width: 640px) 256px, 100vw"
         preload
-        className="mb-6 size-48 rounded-2xl border border-border object-cover sm:float-right sm:ml-8 sm:size-64"
+        className="mb-6 h-auto w-full rounded-2xl border border-border object-cover sm:float-right sm:ml-8 sm:w-64 md:w-80"
       />
 
       <div className="prose max-w-full dark:prose-invert">
