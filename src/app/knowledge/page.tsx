@@ -8,6 +8,7 @@ import { firstParam } from "@/lib/pagination";
 export const metadata: Metadata = {
   title: "Knowledge",
   description: "Practical notes and guides from my homelab.",
+  alternates: { canonical: "/knowledge" },
 };
 
 export default async function KnowledgePage({

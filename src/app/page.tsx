@@ -3,10 +3,17 @@ import BlurFade from "@/components/magicui/blur-fade";
 import BlurFadeText from "@/components/magicui/blur-fade-text";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DATA } from "@/data/resume";
+import type { Metadata } from "next";
 
 import { ChristmasHat, ChristmasTheme } from "@/components/christmas-theme";
 import { CHRISTMAS_THEME_ENABLED, NEW_YEAR_THEME_ENABLED } from "@/config/seasonal";
 import { NewYearTheme } from "@/components/new-year-theme";
+
+// The blog list takes ?page= and other query parameters. Point search
+// engines to the plain homepage so these are not seen as duplicates.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const BLUR_FADE_DELAY = 0.04;
 const SHOW_CHRISTMAS_THEME = CHRISTMAS_THEME_ENABLED && !NEW_YEAR_THEME_ENABLED;

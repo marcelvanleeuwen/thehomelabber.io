@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "Homelab",
   description:
     "My homelab from 2009 to 2026: the racks in the shed, summer heat, and the move to smaller systems in my hallway.",
+  alternates: { canonical: "/homelab" },
 };
 
 export const dynamic = "force-static";

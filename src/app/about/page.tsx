@@ -9,6 +9,7 @@ import Markdown from "react-markdown";
 export const metadata: Metadata = {
   title: "About",
   description: "Who I am, what I do with my homelab, and how this website runs.",
+  alternates: { canonical: "/about" },
 };
 
 export const dynamic = "force-static";

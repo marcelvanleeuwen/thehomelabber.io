@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "RunOnFlux",
   description:
     "Why I run FluxNodes, how the Flux cloud network works, and where to find the official whitepaper, documentation, and Discord community.",
+  alternates: { canonical: "/flux" },
 };
 
 export const dynamic = "force-static";
