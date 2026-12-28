@@ -10,7 +10,7 @@ I used the original idea and code from [Dillion Verma’s portfolio](https://git
 
 - Information about me and my interests
 - An overview of my homelab
-- Blog posts about IT and everyday life
+- Blog posts about IT and everyday life, listed on the homepage
 - The hardware I use
 - Why I run FluxNodes
 - A knowledge base with notes and guides
@@ -50,7 +50,7 @@ You need Node.js 20.19 or newer and [pnpm](https://pnpm.io/installation).
 
 ## Make changes
 
-- Edit `src/data/resume.tsx` to change personal information and menu items.
+- Edit `src/data/resume.tsx` to change personal information, the homepage intro, menu items, and social links.
 - Add or edit blog posts in `content/blog/`.
 - Add or edit knowledge articles in `content/knowledge/`.
 - Edit the text on the About page in `content/pages/about.md`.
@@ -58,7 +58,7 @@ You need Node.js 20.19 or newer and [pnpm](https://pnpm.io/installation).
 - Edit the homelab story and photo list in `content/pages/homelab.md`.
 - Edit the RunOnFlux page in `content/pages/flux.md`.
 - Keep Markdown content for standalone pages in `content/pages/`.
-- Store images and other public files in `public/`.
+- Store images and other public files in `public/`. Blog images go in `public/images/blog/`.
 - Turn the Christmas and New Year decorations on or off in `src/config/seasonal.ts`.
 
 Check your changes before you commit them:
