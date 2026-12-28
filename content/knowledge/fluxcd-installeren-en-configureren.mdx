@@ -30,7 +30,7 @@ If kubectl already works from your Mac, keep using that kubeconfig and skip the 
 
 ```bash
 mkdir -p "$HOME/.kube"
-scp sysopmarcel@192.168.8.201:~/.kube/config "$HOME/.kube/homelab.yaml"
+scp USER@SERVER_IP:~/.kube/config "$HOME/.kube/homelab.yaml"
 chmod 600 "$HOME/.kube/homelab.yaml"
 export KUBECONFIG="$HOME/.kube/homelab.yaml"
 ```
