@@ -1,32 +1,32 @@
 ---
 title: "Install and Configure FluxCD"
-summary: "Install FluxCD on a bare-metal Kubernetes cluster, connect it to GitHub, and apply your first configuration from Git."
+summary: "Install Flux on a Kubernetes cluster, connect it to GitHub, and make your first change from Git."
 category: "Kubernetes"
-updatedAt: "2026-12-13"
+updatedAt: "2026-12-30"
 ---
 
-FluxCD keeps your Kubernetes cluster in sync with configuration stored in Git. Commit a Kubernetes manifest, and Flux fetches the change and applies it to the cluster. This approach is called GitOps.
+Flux keeps a Kubernetes cluster in sync with a Git repository. You change a file in Git, and Flux applies it to the cluster. This is called GitOps.
 
-This guide uses my bare-metal Kubernetes setup on Ubuntu Server, installed with kubeadm. I run the Flux commands from my Mac and store the cluster configuration on GitHub. The examples use `marcelvanleeuwen/gitops` and the cluster directory `clusters/production`. Replace these names to match your environment.
+I run these commands from my Mac. The examples use my repository `marcelvanleeuwen/gitops` and the folder `clusters/production`. Replace them with your own.
 
-## 1. Prerequisites
+Did you use my [installation script](/knowledge/install-kubernetes-with-a-script)? It runs steps 2 and 5 for you. You still need the Flux CLI from step 3 and the token from step 4.
 
-- A working Kubernetes cluster on Ubuntu Server, installed with kubeadm.
-- A working Pod network and DNS. My setup uses Flannel and CoreDNS.
-- Cluster-admin access for installing Flux.
-- A kubeconfig that lets your Mac connect to the cluster.
-- Homebrew and Git installed on your Mac.
-- `kubectl` installed on your Mac. See [Install kubectl on management machine](/knowledge/install-kubectl-on-macos).
-- A GitHub account with administration permissions on the repository.
-- Network access from your Mac and cluster to the required GitHub and container registry endpoints. This example uses SSH to GitHub for synchronization.
+## 1. Before you start
 
-Set up the cluster first with [Install Kubernetes on bare metal](/knowledge/install-kubernetes-on-ubuntu-with-kubeadm) and [Configure Kubernetes networking](/knowledge/configure-kubernetes-networking). Flux is installed through the Kubernetes API. You do not need to install the Flux CLI on each Ubuntu node. MetalLB is not required for this SSH-based bootstrap.
+You need:
 
-## 2. Connect your Mac to Kubernetes
+- A working Kubernetes cluster with a pod network. See [Install Kubernetes on bare metal](/knowledge/install-kubernetes-on-ubuntu-with-kubeadm) and [Configure cluster networking](/knowledge/configure-kubernetes-networking).
+- Admin access to the cluster.
+- Homebrew, Git and [kubectl](/knowledge/install-kubectl-on-macos) on your Mac.
+- A GitHub account.
 
-The kubeadm installation guide copies `/etc/kubernetes/admin.conf` to `~/.kube/config` for your regular user on the control-plane node. That file tells kubectl how to connect and contains the credentials for cluster-admin access.
+You do not install anything on the nodes yourself.
 
-If kubectl already works from your Mac, keep using that kubeconfig and skip the copy below. Otherwise, run these commands **on your Mac**. Replace the username and IP address with those of your control-plane node:
+## 2. Connect your Mac to the cluster
+
+Skip this step if kubectl already works on your Mac.
+
+Copy the config from your control-plane node. Replace `USER` and `SERVER_IP` with your own. If `homelab.yaml` already exists, choose another name.
 
 ```bash
 mkdir -p "$HOME/.kube"
@@ -35,21 +35,19 @@ chmod 600 "$HOME/.kube/homelab.yaml"
 export KUBECONFIG="$HOME/.kube/homelab.yaml"
 ```
 
-This uses a separate file so it does not overwrite your Mac's `~/.kube/config`. If `homelab.yaml` already exists, back it up or choose a different filename before copying. The control-plane address in this example is not a MetalLB service address.
+The `export` only works in the current terminal. Add the line to `~/.zshrc` to use it in every new terminal.
 
-Check the selected cluster, node status, and system pods:
+This file gives admin access to your cluster. Do not put it in Git.
+
+Check the connection:
 
 ```bash
 kubectl config current-context
-kubectl get nodes -o wide
+kubectl get nodes
 kubectl get pods -A
 ```
 
-The nodes should show `Ready`, and the Flannel and CoreDNS pods should be running. Fix any network or DNS problems before installing Flux. Your Mac also needs access to the Kubernetes API, normally on TCP port 6443.
-
-If you have multiple contexts, list them with `kubectl config get-contexts` and select the correct one with `kubectl config use-context CONTEXT_NAME`.
-
-The `export` applies to the current terminal session. Optionally add the same export line once to `~/.zshrc` to use this file in new zsh sessions. Keep kubeconfig files outside your Git repository and never commit them or tokens to Git.
+The nodes should show `Ready`. The Flannel and CoreDNS pods should be running.
 
 ## 3. Install the Flux CLI
 
@@ -59,32 +57,24 @@ flux --version
 flux check --pre
 ```
 
-Fix any failed checks before continuing. These checks also confirm that your Kubernetes version works with the installed Flux version. [Flux installation](https://fluxcd.io/flux/installation/)
+`flux check --pre` checks if your cluster can run Flux. Fix any errors before you continue.
 
 ## 4. Prepare GitHub
 
-Create a private GitHub repository named `gitops` if it does not already exist. You can also reuse an existing repository.
+Create a private repository named `gitops`, or use one you already have.
 
-Create the repository first. You can then give the token access to just that repository.
+Then create a [fine-grained token](https://github.com/settings/personal-access-tokens/new):
 
-### Create a Personal Access Token
-
-Open [GitHub → New fine-grained token](https://github.com/settings/personal-access-tokens/new).
-
-1. Give the token a name, such as **Flux bootstrap**, and choose an appropriate expiration date.
+1. Give it a name and an expiration date.
 2. Select your account as the **Resource owner**.
 3. Under **Repository access**, select only `gitops`.
 4. Set **Administration** to **Read and write**.
-5. Set **Contents** to **Read and write**. **Metadata** automatically receives read access.
-6. Click **Generate token** and copy the secret value using the copy icon.
+5. Set **Contents** to **Read and write**.
+6. Click **Generate token** and copy it. GitHub shows it only once.
 
-GitHub shows the token value only once, when you create it. You can change its settings later, but you cannot view the value again.
+Flux uses this token once, to add its files and an SSH deploy key to the repository. After that, the cluster uses the deploy key.
 
-With `--token-auth=false`, Flux uses the token during bootstrap to register an SSH deploy key. The cluster then uses that deploy key to read Git. The token needs administration permissions to create the key. [GitHub bootstrap and token permissions](https://fluxcd.io/flux/installation/bootstrap/github/)
-
-## 5. Bootstrap Flux
-
-Run this in the terminal where you set up your kubeconfig:
+## 5. Install Flux
 
 ```bash
 flux bootstrap github \
@@ -96,20 +86,20 @@ flux bootstrap github \
   --token-auth=false
 ```
 
-When you see `Please enter your GitHub personal access token (PAT):`, paste only the secret token value using **⌘V**, then press **Enter**. No characters appear while you paste. Do not add quotation marks or a `GITHUB_TOKEN=` prefix.
+Paste the token when Flux asks for it and press **Enter**. You will not see any characters.
 
-| Parameter | Purpose |
+| Option | Meaning |
 |---|---|
-| `--owner` | Owner of the GitHub repository |
-| `--repository` | Repository name without `.git` |
-| `--branch` | Branch that Flux follows |
-| `--path` | Directory inside the repository that Flux synchronizes for this cluster |
-| `--personal` | Repository belongs to a personal account; omit this for an organization |
-| `--token-auth=false` | Use an SSH deploy key for access from the cluster |
+| `--owner` | Your GitHub username |
+| `--repository` | The name of the repository |
+| `--branch` | The branch Flux follows |
+| `--path` | The folder for this cluster |
+| `--personal` | The repository belongs to a personal account, not an organization |
+| `--token-auth=false` | Use an SSH deploy key instead of the token |
 
-`--path=clusters/production` points to the `production` directory inside `clusters` in the repository. In your local clone, this is `gitops/clusters/production`. The directory does not need to exist before bootstrap. For a second cluster, you could use `clusters/test`.
+Flux applies everything in the `--path` folder. Use a different folder for each cluster.
 
-Bootstrap commits the Flux manifests to Git, installs the controllers in `flux-system`, and configures synchronization. The repository will contain:
+Flux creates the folder if it does not exist and adds these files:
 
 ```text
 gitops/
@@ -121,29 +111,41 @@ gitops/
             └── kustomization.yaml
 ```
 
-## 6. Verify the installation
+## 6. Check Flux
 
 ```bash
 flux check
-kubectl get pods -n flux-system
 flux get sources git
 flux get kustomizations
 ```
 
-The controllers should be running, and the Git source and Flux Kustomization should eventually report `Ready=True`. If something fails, inspect the logs and events:
+`READY` should show `True`. If it does not, look at the errors:
 
 ```bash
 flux logs --level=error
 kubectl get events -n flux-system --sort-by=.lastTimestamp
 ```
 
-## 7. Manage your first configuration through Git
+## 7. Add the SOPS key
 
-Start with a namespace to test how Flux applies a file from Git to your cluster.
+Skip this step if you do not use SOPS to encrypt secrets in your repository.
 
-### Fetch the bootstrap files locally
+Flux needs your private age key to read the secrets. Replace the path with your own key file. Do not put this file in Git.
 
-If you do not have a local clone yet, install and configure the GitHub CLI, then clone the repository:
+```bash
+kubectl create secret generic sops-age \
+  --namespace=flux-system \
+  --from-file=age.agekey=/path/to/age.agekey
+flux reconcile kustomization flux-system --with-source
+```
+
+The name `sops-age` must be the same as `decryption.secretRef.name` in your Flux Kustomization.
+
+## 8. Make your first change
+
+Test Flux by creating a namespace from Git.
+
+Clone the repository:
 
 ```bash
 brew install gh
@@ -153,27 +155,23 @@ gh repo clone marcelvanleeuwen/gitops
 cd gitops
 ```
 
-If you already have a local clone, open that directory and fetch the bootstrap commit:
+If you already have a clone, open that folder and get the new files:
 
 ```bash
 git switch main
 git pull --ff-only origin main
 ```
 
-### Add a manifest and Kustomize configuration
-
-Create `clusters/production/demo-namespace.yaml` with:
+Create `clusters/production/demo-namespace.yaml`:
 
 ```yaml
 apiVersion: v1
 kind: Namespace
 metadata:
   name: gitops-demo
-  labels:
-    app.kubernetes.io/managed-by: flux
 ```
 
-Also create `clusters/production/kustomization.yaml` with:
+Create `clusters/production/kustomization.yaml`. If the file already exists, only add the `demo-namespace.yaml` line.
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -183,126 +181,88 @@ resources:
   - ./demo-namespace.yaml
 ```
 
-If the latter file already exists, add only `./demo-namespace.yaml` to its existing `resources` list. Keep the other resources. The `./flux-system` entry ensures that Flux continues to include its own configuration.
+Keep the `./flux-system` line. Flux needs it to manage itself.
 
-The `kustomization.yaml` file lists the files Kustomize should use. The Flux `Kustomization` in `gotk-sync.yaml` sets the Git path, how often Flux checks it, and whether removing a file from Git also removes its resource from the cluster.
-
-### Validate, commit, and synchronize
-
-Run these commands from the repository root:
+Check the files, then push them:
 
 ```bash
 kubectl kustomize ./clusters/production
 git add clusters/production/demo-namespace.yaml clusters/production/kustomization.yaml
-git commit -m "Add GitOps demo namespace"
+git commit -m "Add demo namespace"
 git push origin main
+```
+
+Flux checks Git on a schedule. To apply the change now:
+
+```bash
 flux reconcile kustomization flux-system --with-source
 kubectl get namespace gitops-demo
 ```
 
-`kubectl kustomize` builds the manifests on your Mac without changing the cluster. The reconcile command tells Flux to check Git and apply changes now. Otherwise, Flux waits until its next scheduled check.
+From now on, make your changes in Git. Flux can undo changes you make directly in the cluster. If you remove a file from Git, Flux can also delete that resource from the cluster.
 
-Save later changes in Git the same way. If you change a resource directly in the cluster, Flux may change it back at its next check. With `prune: true`, removing a manifest from Git can also delete its resource from the cluster. Only remove a namespace when its contents can also be deleted. [Flux Kustomization](https://fluxcd.io/flux/components/kustomize/kustomizations/)
-
-## 8. Troubleshooting
+## 9. Problems
 
 ### Connection refused on localhost:8080
 
-This often indicates a missing or unselected kubeconfig:
+kubectl does not know which cluster to use. Set your config again:
 
 ```bash
 export KUBECONFIG="$HOME/.kube/homelab.yaml"
-kubectl config current-context
 kubectl get nodes
 ```
 
-Continue with bootstrap only after `kubectl` can reach your cluster.
-
 ### Invalid header field value for Authorization
 
-This indicates invalid characters in the token, such as a copied newline. Copy the secret value again using the copy icon, restart bootstrap, and paste only the token at the prompt. If your shell contains an incorrect `GITHUB_TOKEN`, first remove it with `unset GITHUB_TOKEN`.
+The token contains a wrong character, often a line break. Copy it again and restart step 5. If you set `GITHUB_TOKEN` before, remove it first:
 
-### Git push returns 403 Permission denied
+```bash
+unset GITHUB_TOKEN
+```
 
-Your Git login may have expired or may not have access to the repository. Sign in again with the correct account:
+### 403 Permission denied
+
+If you see this in step 5, check the repository and permissions of your token. If you see it with `git push`, log in to GitHub again:
 
 ```bash
 gh auth login --hostname github.com --git-protocol https --web
 gh auth setup-git
-git push -u origin main
 ```
 
-This Git login is separate from the token Flux requests during bootstrap. For a 403 during bootstrap, check that the token has access to the correct repository and the permissions listed in step 4.
+### Secret "sops-age" not found
 
-### Src refspec main does not match any
+Flux cannot read your encrypted secrets. Add the key from step 7.
 
-Git cannot find a local `main` branch to push. Check the current branch and whether it has a commit:
+### Flux pods stay Pending
 
-```bash
-git branch --show-current
-git log -1 --oneline
-```
-
-If the remote already has a `main` branch, clone the repository or update your local checkout as described in step 7.
-
-For a new repository with an empty remote, create an initial commit if there are no commits yet. Use an existing README if you have one.
-
-```bash
-if [ ! -e README.md ]; then
-  echo "# Kubernetes cluster" > README.md
-fi
-git add README.md
-git commit -m "Initial commit"
-```
-
-If your current branch has a different name and you want to use it as `main`, rename it with `git branch -m main`. Then run `git push -u origin main`. Flux creates the initial commit during the bootstrap described above.
-
-### Flux pods remain Pending
-
-Inspect the pod events:
+Look under `Events` for the reason:
 
 ```bash
 kubectl get pods -n flux-system
 kubectl describe pod POD_NAME -n flux-system
 ```
 
-Read the `Events` section for the reason. Check available memory, CPU, and scheduling restrictions.
-
-Kubeadm normally adds a `NoSchedule` taint to control-plane nodes. If your cluster has only a control-plane node, Flux pods may stay Pending because there is no worker available. Join a worker node, or allow workloads on the control-plane node if this is your intended single-node homelab setup.
-
-For the single-node option, first check the node name and its taints:
-
-```bash
-kubectl get nodes
-kubectl describe node NODE_NAME
-```
-
-Only if the events point to the control-plane taint, remove that taint from the chosen node:
+On a cluster with only a control-plane node, the control-plane taint can block the pods. Add a worker, or allow normal workloads on the control-plane node:
 
 ```bash
 kubectl taint node NODE_NAME node-role.kubernetes.io/control-plane:NoSchedule-
 ```
 
-Replace `NODE_NAME` with the actual name. This allows other workloads to run on that node too. If the command reports that the taint was not found, it is already absent; check the pod events for another cause.
+## 10. Remove Flux
 
-If pods stay in `ContainerCreating`, inspect the events for network, image download, or volume errors. See [Configure Kubernetes networking](/knowledge/configure-kubernetes-networking) for Flannel checks.
-
-## 9. Uninstall Flux
-
-Confirm the context and use the official uninstall command:
+Check that you are using the right cluster first:
 
 ```bash
 kubectl config current-context
 flux uninstall --namespace=flux-system
 ```
 
-Confirm removal when prompted. This removes the Flux controllers, Flux custom resources, CRDs, and the `flux-system` namespace. Existing workloads and Helm releases managed by Flux remain in place, but automatic synchronization stops. Files and deploy keys on GitHub are not removed by this command. [Uninstall Flux](https://fluxcd.io/flux/installation/uninstall/)
+Your apps keep running, but Flux no longer updates them. The files and deploy key on GitHub stay there.
 
 ## References
 
-- [Kubernetes: Create a cluster with kubeadm](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/)
-- [Flux: Get started](https://fluxcd.io/flux/get-started/)
+- [Flux: Installation](https://fluxcd.io/flux/installation/)
 - [Flux: GitHub bootstrap](https://fluxcd.io/flux/installation/bootstrap/github/)
-- [Flux: Configure Kustomizations](https://fluxcd.io/flux/components/kustomize/kustomizations/)
-- [GitHub CLI: Authentication](https://cli.github.com/manual/gh_auth_login)
+- [Flux: Kustomizations](https://fluxcd.io/flux/components/kustomize/kustomizations/)
+- [Flux: SOPS](https://fluxcd.io/flux/guides/mozilla-sops/)
 - [Flux: Uninstall](https://fluxcd.io/flux/installation/uninstall/)
